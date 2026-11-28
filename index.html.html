@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RoboForge Junior — Kids Robotics Lab & Playable Toys</title>
+    <meta name="description" content="Build 100 real STEM robots across 10 themed worlds and play every robot you engineer in RoboForge Junior!">
+
+    <!-- Kid-Friendly Fonts: Fredoka (display) & Nunito (UI + Canvas) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS CDN (Zero Build Step) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        display: ['Fredoka', 'Nunito', 'sans-serif'],
+                        sans: ['Nunito', 'system-ui', 'sans-serif']
+                    }
+                }
+            }
+        };
+    </script>
+
+    <!-- Custom Animations, 3D Tactile Buttons & Blueprint Failure Physics -->
+    <link rel="stylesheet" href="styles.css">
+
+    <!-- Tone.js CDN for Synthesized Robotics Foley Audio -->
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.min.js"></script>
+
+    <!-- Modular Vanilla JS Architecture (Shared window.RoboForge Namespace) -->
+    <script defer src="js/catalog.js"></script>
+    <script defer src="js/missions.js"></script>
+    <script defer src="js/profiles.js"></script>
+    <script defer src="js/audio.js"></script>
+    <script defer src="js/blueprint.js"></script>
+    <script defer src="js/workbench.js"></script>
+    <script defer src="js/marketplace.js"></script>
+    <script defer src="js/garage.js"></script>
+    <script defer src="js/sandbox.js"></script>
+    <script defer src="js/app.js"></script>
+</head>
+<body class="bg-sky-50 text-slate-800 font-sans min-h-screen flex flex-col overflow-x-hidden selection:bg-amber-200">
+
+    <!-- =========================================================
+         TOP HUD HEADER & MAIN NAVIGATION
+    ========================================================== -->
+    <header id="app-header" class="sticky top-0 z-30 bg-gradient-to-r from-sky-600 via-indigo-600 to-violet-600 text-white shadow-lg border-b-4 border-indigo-800/40">
+        <div class="max-w-7xl mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2">
+
+            <!-- Brand Logo -->
+            <button type="button" onclick="RoboForge.App.switchTab('missions')" class="flex items-center gap-2.5 text-left group focus:outline-none">
+                <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-amber-400 text-slate-900 flex items-center justify-center text-2xl shadow-md border-2 border-amber-200 group-hover:scale-105 transition-transform">
+                    🤖
+                </div>
+                <div>
+                    <div class="font-display font-bold text-lg sm:text-xl leading-tight tracking-wide flex items-center gap-1.5">
+                        <span>RoboForge</span>
+                        <span class="bg-amber-400 text-slate-900 text-xs px-2 py-0.5 rounded-full font-extrabold uppercase tracking-wider">Junior</span>
+                    </div>
+                    <div class="text-[11px] sm:text-xs text-sky-100 font-bold leading-none mt-0.5">
+                        100 STEM Missions &bull; Build &amp; Play!
+                    </div>
+                </div>
+            </button>
+
+            <!-- Right HUD: Profile Switcher, Coins, Stars, Audio Controls -->
+            <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+
+                <!-- 1-Tap Child Profile Switcher -->
+                <button id="btn-profile-switcher" type="button" onclick="RoboForge.Profiles.openModal()"
+                    class="flex items-center gap-1.5 bg-white/15 hover:bg-white/25 active:scale-95 transition px-2.5 py-1.5 rounded-full border border-white/30 text-sm font-extrabold"
+                    title="Switch Child Profile">
+                    <span id="hud-avatar" class="text-lg leading-none">🤖</span>
+                    <span id="hud-profile-name" class="max-w-[92px] sm:max-w-[120px] truncate">Junior</span>
+                    <span class="text-xs opacity-80">▾</span>
+                </button>
+
+                <!-- RoboCoins Pill -->
+                <div class="flex items-center gap-1 bg-amber-400 text-slate-900 px-3 py-1.5 rounded-full font-extrabold text-sm shadow-sm border-2 border-amber-200" title="RoboCoins">
+                    <span>🪙</span>
+                    <span id="hud-coins">0</span>
+                </div>
+
+                <!-- Stars Pill -->
+                <div class="flex items-center gap-1 bg-yellow-100 text-amber-900 px-2.5 py-1.5 rounded-full font-extrabold text-sm shadow-sm border-2 border-yellow-300" title="Engineering Stars">
+                    <span>⭐</span>
+                    <span id="hud-stars">0</span>
+                </div>
+
+                <!-- Completed Missions Pill -->
+                <div class="hidden md:flex items-center gap-1 bg-emerald-500/90 text-white px-2.5 py-1.5 rounded-full font-extrabold text-xs shadow-sm border border-emerald-300/60" title="Completed Missions">
+                    <span>🏆</span>
+                    <span id="hud-progress">0/100</span>
+                </div>
+
+                <!-- SFX Toggle -->
+                <button id="btn-toggle-sfx" type="button" onclick="RoboForge.Audio.toggleSound()"
+                    class="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 active:scale-95 transition flex items-center justify-center text-base border border-white/25"
+                    aria-label="Toggle Sound Effects" title="Toggle Robotics Sound Effects">
+                    🔊
+                </button>
+
+                <!-- Coach Meera Voice Toggle -->
+                <button id="btn-toggle-voice" type="button" onclick="RoboForge.Audio.toggleVoice()"
+                    class="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 active:scale-95 transition flex items-center justify-center text-base border border-white/25"
+                    aria-label="Toggle Coach Meera Voice" title="Toggle Coach Meera Voice Narration">
+                    🗣️
+                </button>
+            </div>
+        </div>
+
+        <!-- 4-Tab Navigation Bar -->
+        <nav id="main-tabs" aria-label="Primary Sections" class="bg-slate-900/20 backdrop-blur-sm border-t border-white/15">
+            <div class="max-w-7xl mx-auto px-2 sm:px-5 py-1.5 grid grid-cols-4 gap-1.5 sm:gap-3">
+                <button id="tab-btn-missions" type="button" onclick="RoboForge.App.switchTab('missions')"
+                    class="nav-tab-btn flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl font-display font-bold text-xs sm:text-sm md:text-base transition">
+                    <span>🗺️</span>
+                    <span>Missions</span>
+                </button>
+
+                <button id="tab-btn-workbench" type="button" onclick="RoboForge.App.switchTab('workbench')"
+                    class="nav-tab-btn flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl font-display font-bold text-xs sm:text-sm md:text-base transition">
+                    <span>🔧</span>
+                    <span>Build</span>
+                    <span id="nav-active-lv" class="hidden sm:inline-block bg-amber-300 text-slate-900 text-[11px] font-extrabold px-1.5 py-0.5 rounded-full">Lv.1</span>
+                </button>
+
+                <button id="tab-btn-marketplace" type="button" onclick="RoboForge.App.switchTab('marketplace')"
+                    class="nav-tab-btn relative flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl font-display font-bold text-xs sm:text-sm md:text-base transition">
+                    <span>🛒</span>
+                    <span>Market</span>
+                    <span id="market-nav-dot" class="hidden aisle-pulse-dot absolute top-1 right-1 sm:top-1.5 sm:right-2 w-2.5 h-2.5 rounded-full bg-amber-300 ring-2 ring-amber-500" title="Missing parts available in Market!"></span>
+                </button>
+
+                <button id="tab-btn-garage" type="button" onclick="RoboForge.App.switchTab('garage')"
+                    class="nav-tab-btn flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl font-display font-bold text-xs sm:text-sm md:text-base transition">
+                    <span>🎮</span>
+                    <span>Toys</span>
+                    <span id="nav-garage-count" class="hidden sm:inline-block bg-emerald-400 text-slate-900 text-[11px] font-extrabold px-1.5 py-0.5 rounded-full">0</span>
+                </button>
+            </div>
+        </nav>
+    </header>
+
+    <!-- =========================================================
+         MAIN CONTENT AREA (4 TAB VIEWS)
+    ========================================================== -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-5 py-4 sm:py-6">
+
+        <!-- =====================================================
+             VIEW 1: 10-WORLD MISSIONS ROADMAP
+        ====================================================== -->
+        <section id="view-missions" class="tab-view space-y-5">
+            <!-- Global Progress Banner -->
+            <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-md border-2 border-sky-100 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div class="space-y-1.5 flex-1">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <h1 class="font-display font-bold text-xl sm:text-2xl text-slate-800">🗺️ Robotics Engineering Roadmap</h1>
+                        <span id="missions-free-explore-pill" class="hidden bg-violet-100 text-violet-800 text-xs font-extrabold px-2.5 py-1 rounded-full border border-violet-300">
+                            🔓 Free-Explore ON (All 100 Levels)
+                        </span>
+                    </div>
+                    <p class="text-sm text-slate-600 font-semibold">
+                        Build 100 real STEM robots across 10 themed worlds! Pass diagnostics to earn RoboCoins and unlock each playable toy.
+                    </p>
+                    <div class="w-full bg-slate-100 rounded-full h-3.5 overflow-hidden border border-slate-200 mt-1">
+                        <div id="missions-progress-bar" class="bg-gradient-to-r from-emerald-400 via-sky-500 to-indigo-500 h-full rounded-full transition-all duration-500" style="width: 0%;"></div>
+                    </div>
+                </div>
+                <div class="flex flex-wrap items-center gap-2 shrink-0">
+                    <button id="btn-jump-current-lv" type="button" onclick="RoboForge.App.switchTab('workbench')"
+                        class="btn-3d btn-3d-primary px-4 py-2.5 rounded-2xl font-display font-bold text-sm sm:text-base flex items-center gap-2">
+                        <span>🔧</span>
+                        <span id="btn-jump-current-label">Continue Lv.1</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 10 World Selector Strip -->
+            <div class="space-y-2">
+                <div class="flex items-center justify-between px-1">
+                    <h2 class="font-display font-bold text-base sm:text-lg text-slate-700">Choose a World (10 Worlds &times; 10 Missions)</h2>
+                    <span class="text-xs font-bold text-slate-500">Swipe or tap a world</span>
+                </div>
+                <div id="chapter-selector-bar" class="flex gap-2 overflow-x-auto pb-2 custom-scroll">
+                    <!-- Populated by js/garage.js -->
+                </div>
+            </div>
+
+            <!-- Selected World Hero Banner -->
+            <div id="chapter-hero-banner" class="rounded-3xl p-4 sm:p-6 text-white shadow-lg border-2 border-white/20">
+                <!-- Populated by js/garage.js -->
+            </div>
+
+            <!-- 10 Missions Grid for Selected World -->
+            <div id="missions-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+                <!-- Populated by js/garage.js -->
+            </div>
+        </section>
+
+        <!-- =====================================================
+             VIEW 2: ROBOT BUILD BENCH
+        ====================================================== -->
+        <section id="view-workbench" class="tab-view hidden space-y-4">
+
+            <!-- Top Level Navigation & Mission Controls -->
+            <div class="bg-white rounded-3xl p-3.5 sm:p-4 shadow-md border-2 border-sky-100 space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <!-- Prev / Next Level Buttons -->
+                    <div class="flex items-center gap-2">
+                        <button id="wb-btn-prev-lv" type="button" onclick="RoboForge.Workbench.prevLevel()"
+                            class="btn-3d btn-3d-slate px-3 py-1.5 rounded-xl font-extrabold text-xs sm:text-sm flex items-center gap-1">
+                            <span>◀</span>
+                            <span id="wb-prev-label">Lv.1</span>
+                        </button>
+
+                        <span id="wb-level-badge" class="bg-indigo-600 text-white font-display font-bold text-xs sm:text-sm px-3 py-1.5 rounded-xl shadow-sm">
+                            Level 1
+                        </span>
+
+                        <button id="wb-btn-next-lv" type="button" onclick="RoboForge.Workbench.nextLevel()"
+                            class="btn-3d btn-3d-slate px-3 py-1.5 rounded-xl font-extrabold text-xs sm:text-sm flex items-center gap-1">
+                            <span id="wb-next-label">Lv.2</span>
+                            <span>▶</span>
+                        </button>
+                    </div>
+
+                    <!-- Coach Meera Voice & Hint Controls -->
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button id="wb-btn-hear-goal" type="button" onclick="RoboForge.Workbench.hearMissionGoal()"
+                            class="btn-3d btn-3d-violet px-3 py-1.5 rounded-xl font-extrabold text-xs sm:text-sm flex items-center gap-1.5">
+                            <span>🔊</span>
+                            <span>Hear Goal</span>
+                        </button>
+
+                        <button id="wb-btn-hint" type="button" onclick="RoboForge.Workbench.showHint()"
+                            class="btn-3d btn-3d-amber px-3 py-1.5 rounded-xl font-extrabold text-xs sm:text-sm flex items-center gap-1.5">
+                            <span>💡</span>
+                            <span>Hint</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Mission Title, World Twist & Brief -->
+                <div id="wb-mission-header" class="space-y-1.5">
+                    <!-- Populated by js/workbench.js -->
+                </div>
+
+                <!-- Live Pictogram "Needs" Checklist -->
+                <div class="bg-sky-50/90 rounded-2xl p-2.5 sm:p-3 border border-sky-200">
+                    <div class="text-[11px] font-extrabold uppercase tracking-wider text-sky-700 mb-1.5 flex items-center gap-1.5">
+                        <span>📋</span>
+                        <span>Robot Needs Checklist (Turns ✅ as you equip!)</span>
+                    </div>
+                    <div id="wb-needs-checklist" class="flex flex-wrap gap-1.5">
+                        <!-- Populated by js/workbench.js -->
+                    </div>
+                </div>
+
+                <!-- Toggleable Hint Drawer -->
+                <div id="wb-hint-box" class="hidden bg-amber-50 border-2 border-amber-300 rounded-2xl p-3 text-sm font-bold text-amber-950 flex items-start gap-2">
+                    <span class="text-lg leading-none">👩‍🔬</span>
+                    <div id="wb-hint-text" class="flex-1"></div>
+                </div>
+            </div>
+
+            <!-- Main 2-Column Build Bench Workspace -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+
+                <!-- LEFT COLUMN: Live SVG Blueprint Pad & Diagnostics -->
+                <div class="lg:col-span-5 space-y-3">
+                    <div id="blueprint-pad" class="relative rounded-3xl overflow-hidden shadow-lg border-4 border-sky-900/90 blueprint-grid">
+                        <!-- Top Blueprint Status Strip -->
+                        <div class="flex items-center justify-between px-3.5 py-2 bg-slate-900/75 border-b border-sky-400/30 text-xs font-extrabold text-sky-200">
+                            <span class="flex items-center gap-1.5">
+                                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                                <span>LIVE BLUEPRINT</span>
+                            </span>
+                            <span id="wb-blueprint-voltage" class="bg-sky-500/20 border border-sky-400/40 px-2 py-0.5 rounded-full text-sky-100">
+                                0V &bull; Ready
+                            </span>
+                        </div>
+
+                        <!-- Live SVG Container -->
+                        <div id="blueprint-svg-container" class="relative w-full aspect-[4/3] flex items-center justify-center p-2">
+                            <!-- Populated by js/blueprint.js -->
+                        </div>
+
+                        <!-- Live Failure Physics Overlay (Sparks, Smoke, Popping Clips, Splashes, Shimmer) -->
+                        <div id="blueprint-fx-overlay" class="pointer-events-none absolute inset-0 overflow-hidden"></div>
+
+                        <!-- Quick Paint & Sticker Bar -->
+                        <div id="wb-cosmetics-bar" class="bg-slate-900/80 border-t border-sky-400/30 px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-xs text-sky-100">
+                            <!-- Populated by js/workbench.js -->
+                        </div>
+                    </div>
+
+                    <!-- Diagnostic Feedback Box -->
+                    <div id="wb-feedback-box" class="hidden rounded-2xl p-3.5 border-2 font-bold text-sm shadow-sm">
+                        <!-- Populated by js/workbench.js -->
+                    </div>
+
+                    <!-- Primary Action Buttons -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <button id="wb-btn-test" type="button" onclick="RoboForge.Workbench.testBuild()"
+                            class="sm:col-span-2 btn-3d btn-3d-emerald py-3.5 px-5 rounded-2xl font-display font-bold text-lg flex items-center justify-center gap-2 shadow-md">
+                            <span>⚡</span>
+                            <span>Test &amp; Build Robot!</span>
+                        </button>
+
+                        <button id="wb-btn-go-market" type="button" onclick="RoboForge.App.switchTab('marketplace')"
+                            class="btn-3d btn-3d-amber py-2.5 px-4 rounded-2xl font-display font-bold text-sm flex items-center justify-center gap-1.5">
+                            <span>🛒</span>
+                            <span>Shop Missing Parts</span>
+                        </button>
+
+                        <button id="wb-btn-reset" type="button" onclick="RoboForge.Workbench.resetSlots()"
+                            class="btn-3d btn-3d-slate py-2.5 px-4 rounded-2xl font-display font-bold text-sm flex items-center justify-center gap-1.5">
+                            <span>🔄</span>
+                            <span>Clear Bench</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- RIGHT COLUMN: Required Robot Slots & Owned Toolbox -->
+                <div class="lg:col-span-7 space-y-4">
+
+                    <!-- Robot Assembly Slots -->
+                    <div class="bg-white rounded-3xl p-4 shadow-md border-2 border-sky-100">
+                        <div class="flex items-center justify-between mb-3">
+                            <h2 class="font-display font-bold text-base sm:text-lg text-slate-800 flex items-center gap-2">
+                                <span>🧩</span>
+                                <span>Robot Parts Slots</span>
+                            </h2>
+                            <span id="wb-slots-count" class="text-xs font-extrabold bg-sky-100 text-sky-800 px-2.5 py-1 rounded-full">
+                                0 / 4 Equipped
+                            </span>
+                        </div>
+                        <div id="wb-slots-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                            <!-- Populated by js/workbench.js -->
+                        </div>
+                    </div>
+
+                    <!-- Kid's Toolbox -->
+                    <div id="wb-toolbox-panel" class="bg-white rounded-3xl p-4 shadow-md border-2 border-sky-100 space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <h2 class="font-display font-bold text-base sm:text-lg text-slate-800 flex items-center gap-2">
+                                <span>🧰</span>
+                                <span>My Toolbox</span>
+                            </h2>
+                            <span class="text-xs font-bold text-slate-500">Tap any part to equip!</span>
+                        </div>
+
+                        <!-- Toolbox Slot Filter Pills -->
+                        <div id="wb-toolbox-tabs" class="flex gap-1.5 overflow-x-auto pb-1 custom-scroll">
+                            <!-- Populated by js/workbench.js -->
+                        </div>
+
+                        <!-- Owned Parts Grid -->
+                        <div id="wb-toolbox-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-[420px] overflow-y-auto pr-1 custom-scroll">
+                            <!-- Populated by js/workbench.js -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =====================================================
+             VIEW 3: 3-TIER ROBOTICS MARKETPLACE & PAINT STUDIO
+        ====================================================== -->
+        <section id="view-marketplace" class="tab-view hidden space-y-4">
+
+            <!-- Marketplace Header & Buyback Policy Banner -->
+            <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-md border-2 border-amber-200 flex flex-col md:flex-row md:items-center justify-between gap-3">
+                <div class="space-y-1">
+                    <h1 class="font-display font-bold text-xl sm:text-2xl text-slate-800 flex items-center gap-2">
+                        <span>🛒</span>
+                        <span>RoboForge Parts Marketplace</span>
+                    </h1>
+                    <p id="market-refund-banner" class="text-xs sm:text-sm font-bold text-emerald-700 bg-emerald-50 inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-emerald-200">
+                        <span>♻️</span>
+                        <span>World 1 Kid-Friendly Guarantee: 100% Full Coin Refunds on part sell-backs!</span>
+                    </p>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2">
+                    <button type="button" onclick="RoboForge.App.switchTab('workbench')"
+                        class="btn-3d btn-3d-primary px-4 py-2 rounded-2xl font-display font-bold text-sm flex items-center gap-1.5">
+                        <span>🔧</span>
+                        <span>Back to Build Bench</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Active Mission Shopping Guide Banner -->
+            <div id="market-mission-banner" class="bg-indigo-50 border-2 border-indigo-200 rounded-2xl p-3 text-xs sm:text-sm font-bold text-indigo-900 flex flex-wrap items-center justify-between gap-2">
+                <!-- Populated by js/marketplace.js -->
+            </div>
+
+            <!-- Tier 1: Department Tabs -->
+            <div id="market-dept-tabs" class="grid grid-cols-2 md:grid-cols-4 gap-2.5">
+                <!-- Populated by js/marketplace.js -->
+            </div>
+
+            <!-- Tier 2: Sub-Section Pills -->
+            <div id="market-sub-tabs" class="flex flex-wrap gap-2">
+                <!-- Populated by js/marketplace.js -->
+            </div>
+
+            <!-- Tier 3: Parts / Paint / Sticker Cards Grid -->
+            <div id="market-items-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                <!-- Populated by js/marketplace.js -->
+            </div>
+        </section>
+
+        <!-- =====================================================
+             VIEW 4: MY TOY GARAGE (100 PLAYABLE TOYS)
+        ====================================================== -->
+        <section id="view-garage" class="tab-view hidden space-y-4">
+
+            <!-- Garage Header & Mastery Stats -->
+            <div class="bg-gradient-to-r from-emerald-500 via-teal-500 to-sky-600 rounded-3xl p-4 sm:p-6 text-white shadow-lg flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div class="space-y-1">
+                    <h1 class="font-display font-bold text-xl sm:text-2xl flex items-center gap-2">
+                        <span>🎮</span>
+                        <span>My Toy Garage</span>
+                    </h1>
+                    <p class="text-sm text-emerald-50 font-semibold">
+                        Every robot you build stays here permanently! Replay anytime to earn all 3 Mastery Stars!
+                    </p>
+                </div>
+                <div id="garage-stats-pills" class="flex flex-wrap gap-2">
+                    <!-- Populated by js/garage.js -->
+                </div>
+            </div>
+
+            <!-- Filters Bar -->
+            <div class="bg-white rounded-2xl p-3 shadow-sm border-2 border-sky-100 flex flex-wrap items-center justify-between gap-2.5">
+                <div id="garage-status-filters" class="flex flex-wrap gap-1.5">
+                    <!-- Populated by js/garage.js -->
+                </div>
+                <div class="flex items-center gap-2">
+                    <label for="garage-world-select" class="text-xs font-extrabold text-slate-600">World:</label>
+                    <select id="garage-world-select" onchange="RoboForge.Garage.setGarageWorldFilter(this.value)"
+                        class="bg-sky-50 border-2 border-sky-200 rounded-xl px-3 py-1.5 text-xs sm:text-sm font-bold text-slate-700 focus:outline-none focus:border-sky-500">
+                        <option value="all">All 10 Worlds</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- 100 Toys Showcase Grid -->
+            <div id="garage-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+                <!-- Populated by js/garage.js -->
+            </div>
+        </section>
+
+    </main>
+
+    <!-- =========================================================
+         MODAL 1: PLAYABLE TOY SANDBOX (10 MINI-GAMES ENGINE)
+    ========================================================== -->
+    <div id="toy-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4 overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="toy-modal-title">
+        <div class="bg-slate-900 text-white w-full max-w-3xl rounded-3xl shadow-2xl border-4 border-sky-400/50 overflow-hidden flex flex-col pop-in my-auto">
+
+            <!-- Sandbox Top Bar -->
+            <div class="bg-slate-800/95 px-3.5 py-2.5 border-b border-slate-700 flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2 min-w-0">
+                    <span id="toy-modal-emoji" class="text-2xl">🤖</span>
+                    <div class="min-w-0">
+                        <h2 id="toy-modal-title" class="font-display font-bold text-base sm:text-lg truncate leading-tight">Playable Toy</h2>
+                        <div class="flex flex-wrap items-center gap-1.5 mt-0.5">
+                            <span id="toy-world-pill" class="text-[11px] font-extrabold bg-indigo-500/30 text-indigo-200 border border-indigo-400/40 px-2 py-0.5 rounded-full">
+                                World 1
+                            </span>
+                            <span id="toy-score-pill" class="text-[11px] font-extrabold bg-amber-400 text-slate-950 px-2.5 py-0.5 rounded-full">
+                                Score: 0 / 4
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-1.5">
+                    <!-- Smart Auto-Sensor Assist Toggle (Unlocked by Arduino/Gyro/AI/Quantum Brains) -->
+                    <button id="toy-assist-btn" type="button" onclick="RoboForge.Sandbox.toggleAutoAssist()"
+                        class="hidden px-2.5 py-1.5 rounded-xl font-extrabold text-xs border transition flex items-center gap-1"
+                        title="Toggle Smart Brain Auto-Sensor Assist">
+                        <span>🧠</span>
+                        <span id="toy-assist-label">Auto-Assist: ON</span>
+                    </button>
+
+                    <button id="toy-restart-btn" type="button" onclick="RoboForge.Sandbox.restart()"
+                        class="bg-slate-700 hover:bg-slate-600 active:scale-95 px-2.5 py-1.5 rounded-xl font-extrabold text-xs border border-slate-600 transition"
+                        title="Restart Mini-Game">
+                        🔄
+                    </button>
+
+                    <button id="toy-close-btn" type="button" onclick="RoboForge.Sandbox.close()"
+                        class="bg-rose-500 hover:bg-rose-400 active:scale-95 px-3 py-1.5 rounded-xl font-extrabold text-xs border border-rose-300/40 transition"
+                        title="Exit Toy">
+                        ✕ Exit
+                    </button>
+                </div>
+            </div>
+
+            <!-- Build-to-Play Active Engineering Specs Strip -->
+            <div id="toy-specs-bar" class="bg-slate-950/70 px-3.5 py-1.5 border-b border-slate-800 flex flex-wrap items-center gap-1.5 text-[11px] font-bold text-sky-200">
+                <!-- Populated by js/sandbox.js -->
+            </div>
+
+            <!-- Responsive HTML5 Canvas Stage -->
+            <div id="toy-canvas-wrap" class="relative w-full bg-slate-950 flex items-center justify-center">
+                <canvas id="toy-canvas" width="640" height="360" class="block mx-auto"></canvas>
+
+                <!-- Toy Win Overlay (3-Star Mastery + Prev/Next Level Navigation) -->
+                <div id="toy-win-overlay" class="hidden absolute inset-0 bg-slate-950/88 backdrop-blur-sm flex flex-col items-center justify-center p-4 text-center space-y-3 pop-in">
+                    <div id="toy-win-stars" class="text-4xl sm:text-5xl tracking-widest">⭐⭐⭐</div>
+                    <h3 id="toy-win-title" class="font-display font-bold text-2xl sm:text-3xl text-amber-300">Awesome Job!</h3>
+                    <p id="toy-win-detail" class="text-sm sm:text-base text-sky-100 font-bold max-w-md"></p>
+                    <div id="toy-win-bonus" class="flex flex-wrap items-center justify-center gap-2"></div>
+
+                    <div class="flex flex-wrap items-center justify-center gap-2 pt-1">
+                        <button id="toy-win-prev-btn" type="button" onclick="RoboForge.Sandbox.prevLevelFromSandbox()"
+                            class="btn-3d btn-3d-slate px-3.5 py-2 rounded-xl font-extrabold text-xs sm:text-sm">
+                            ◀ Lv.1
+                        </button>
+
+                        <button type="button" onclick="RoboForge.Sandbox.restart()"
+                            class="btn-3d btn-3d-amber px-4 py-2 rounded-xl font-display font-bold text-sm">
+                            🔄 Play Again
+                        </button>
+
+                        <button id="toy-win-next-btn" type="button" onclick="RoboForge.Sandbox.nextLevelFromSandbox()"
+                            class="btn-3d btn-3d-emerald px-4 py-2 rounded-xl font-display font-bold text-sm">
+                            Next Lv.2 ▶
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Ergonomic Two-Thumb Handheld Controls Deck -->
+            <div id="toy-controls-deck" class="bg-slate-800/95 px-3 sm:px-5 py-3 border-t border-slate-700">
+                <div id="toy-controls-hint" class="text-center text-xs font-extrabold text-amber-300 mb-2">
+                    Use Arrow Keys / WASD or Touch Controls below!
+                </div>
+                <div class="flex items-center justify-between gap-3">
+                    <!-- Left Thumb: Movement Pad -->
+                    <div id="toy-left-pad" class="flex items-center justify-center">
+                        <!-- Populated dynamically per mini-game by js/sandbox.js -->
+                    </div>
+
+                    <!-- Right Thumb: Action / Lift / Jump / Spray / Sonar / Pulse Pad -->
+                    <div id="toy-right-pad" class="flex items-center justify-center">
+                        <!-- Populated dynamically per mini-game by js/sandbox.js -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         MODAL 2: MISSION VICTORY POPUP
+    ========================================================== -->
+    <div id="victory-modal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-3" role="dialog" aria-modal="true" aria-labelledby="victory-title">
+        <div class="bg-white w-full max-w-lg rounded-3xl shadow-2xl border-4 border-emerald-400 overflow-hidden pop-in">
+            <div class="bg-gradient-to-r from-emerald-500 via-teal-500 to-sky-500 p-5 text-white text-center space-y-1">
+                <div class="text-4xl float-slow">🎉🏆🤖</div>
+                <h2 id="victory-title" class="font-display font-bold text-2xl sm:text-3xl">Robot Passed Diagnostics!</h2>
+                <p id="victory-subtitle" class="text-sm font-bold text-emerald-50">Playable Toy Unlocked in My Toy Garage!</p>
+            </div>
+
+            <div class="p-5 space-y-4 text-center">
+                <div id="victory-robot-preview" class="w-44 h-32 mx-auto rounded-2xl blueprint-grid border-2 border-sky-900/40 flex items-center justify-center p-2">
+                    <!-- Populated by js/workbench.js -->
+                </div>
+
+                <p id="victory-msg" class="text-sm sm:text-base font-bold text-slate-700"></p>
+
+                <div id="victory-rewards" class="flex flex-wrap items-center justify-center gap-2">
+                    <!-- Populated by js/workbench.js -->
+                </div>
+
+                <button id="victory-btn-play" type="button" onclick="RoboForge.App.playFromVictory()"
+                    class="w-full btn-3d btn-3d-emerald py-3.5 px-5 rounded-2xl font-display font-bold text-lg flex items-center justify-center gap-2">
+                    <span>🎮</span>
+                    <span>Play Your New Robot Toy!</span>
+                </button>
+
+                <!-- Prev / Next Level Buttons right inside Victory Popup -->
+                <div class="grid grid-cols-3 gap-2 pt-1">
+                    <button id="victory-btn-prev" type="button" onclick="RoboForge.App.prevFromVictory()"
+                        class="btn-3d btn-3d-slate py-2 px-2 rounded-xl font-extrabold text-xs sm:text-sm">
+                        ◀ Lv.1
+                    </button>
+
+                    <button type="button" onclick="RoboForge.App.closeVictoryModal()"
+                        class="btn-3d btn-3d-amber py-2 px-2 rounded-xl font-extrabold text-xs sm:text-sm">
+                        🔧 Bench
+                    </button>
+
+                    <button id="victory-btn-next" type="button" onclick="RoboForge.App.nextFromVictory()"
+                        class="btn-3d btn-3d-primary py-2 px-2 rounded-xl font-extrabold text-xs sm:text-sm">
+                        Lv.2 ▶
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         MODAL 3: MULTI-CHILD PROFILES & PARENT CORNER
+    ========================================================== -->
+    <div id="profile-modal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-3 overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="profile-modal-title">
+        <div class="bg-white w-full max-w-xl rounded-3xl shadow-2xl border-4 border-indigo-400 overflow-hidden pop-in my-auto">
+            <div class="bg-gradient-to-r from-indigo-600 to-violet-600 px-5 py-4 text-white flex items-center justify-between">
+                <div>
+                    <h2 id="profile-modal-title" class="font-display font-bold text-xl flex items-center gap-2">
+                        <span>👨‍👩‍👧‍👦</span>
+                        <span>Child Engineer Profiles</span>
+                    </h2>
+                    <p class="text-xs text-indigo-100 font-bold">Each child gets their own coins, toolbox, paint coats &amp; 100-level progress!</p>
+                </div>
+                <button type="button" onclick="RoboForge.Profiles.closeModal()"
+                    class="w-9 h-9 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center font-extrabold text-base">
+                    ✕
+                </button>
+            </div>
+
+            <div class="p-4 sm:p-5 space-y-4 max-h-[78vh] overflow-y-auto custom-scroll">
+
+                <!-- Existing Saved Child Profiles -->
+                <div class="space-y-2">
+                    <div class="flex items-center justify-between">
+                        <h3 class="font-display font-bold text-sm uppercase tracking-wider text-slate-500">Tap to Switch Profile</h3>
+                        <button type="button" onclick="RoboForge.Profiles.showAddForm()"
+                            class="btn-3d btn-3d-emerald px-3 py-1.5 rounded-xl font-extrabold text-xs">
+                            + Add Child
+                        </button>
+                    </div>
+                    <div id="profile-list" class="space-y-2">
+                        <!-- Populated by js/profiles.js -->
+                    </div>
+                </div>
+
+                <!-- Add / Edit Child Profile Form -->
+                <div id="profile-form-section" class="hidden bg-indigo-50 border-2 border-indigo-200 rounded-2xl p-4 space-y-3">
+                    <h3 id="profile-form-title" class="font-display font-bold text-base text-indigo-900">Create New Child Profile</h3>
+
+                    <div class="space-y-1">
+                        <label for="profile-name-input" class="block text-xs font-extrabold text-slate-700">Child's Name</label>
+                        <input id="profile-name-input" type="text" maxlength="20" placeholder="e.g., Maya or Aarav"
+                            class="w-full bg-white border-2 border-indigo-200 rounded-xl px-3.5 py-2 font-bold text-slate-800 focus:outline-none focus:border-indigo-500">
+                    </div>
+
+                    <div class="space-y-1">
+                        <span class="block text-xs font-extrabold text-slate-700">Pick an Avatar</span>
+                        <div id="profile-avatar-picker" class="grid grid-cols-8 gap-1.5">
+                            <!-- Populated by js/profiles.js -->
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-end gap-2 pt-1">
+                        <button type="button" onclick="RoboForge.Profiles.cancelForm()"
+                            class="btn-3d btn-3d-slate px-3.5 py-2 rounded-xl font-extrabold text-xs">
+                            Cancel
+                        </button>
+                        <button type="button" onclick="RoboForge.Profiles.submitForm()"
+                            class="btn-3d btn-3d-primary px-4 py-2 rounded-xl font-extrabold text-xs">
+                            Save Profile
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Parent Corner Settings -->
+                <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-4 space-y-3">
+                    <h3 class="font-display font-bold text-sm text-amber-900 flex items-center gap-1.5">
+                        <span>🛡️</span>
+                        <span>Parent Corner (Active Profile)</span>
+                    </h3>
+
+                    <label class="flex items-center justify-between gap-3 cursor-pointer">
+                        <div>
+                            <div class="font-extrabold text-sm text-slate-800">Free-Explore Mode (Unlock All 100 Levels)</div>
+                            <div class="text-xs font-semibold text-slate-600">Lets your child jump to any world or mission right away.</div>
+                        </div>
+                        <input id="profile-free-explore-toggle" type="checkbox" onchange="RoboForge.Profiles.toggleFreeExplore(this.checked)"
+                            class="w-6 h-6 accent-violet-600 rounded cursor-pointer shrink-0">
+                    </label>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         FLOATING TOAST NOTIFICATIONS
+    ========================================================== -->
+    <div id="toast-container" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-[60] flex flex-col items-center gap-2 pointer-events-none px-3 w-full max-w-md"></div>
+
+</body>
+</html>

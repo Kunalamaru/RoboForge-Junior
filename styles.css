@@ -1,0 +1,381 @@
+/* ==========================================================================
+ROBOFORGE JUNIOR — CUSTOM STYLES, TACTILE 3D BUTTONS & FAILURE PHYSICS
+========================================================================== */
+
+:root {
+--blueprint-bg-1: #0c2340;
+--blueprint-bg-2: #08182d;
+--blueprint-line: rgba(56, 189, 248, 0.16);
+--blueprint-line-major: rgba(56, 189, 248, 0.30);
+}
+
+/* Base Smoothness */
+html {
+scroll-behavior: smooth;
+-webkit-tap-highlight-color: transparent;
+}
+
+/* ==========================================================================
+ACCESSIBLE TOUCH RULES & DISTORTION-FREE 16:9 CANVAS SIZING
+(touch-action: none applied strictly on Canvas & Game Touch Controls)
+========================================================================== */
+#toy-canvas {
+width: min(100%, calc(52vh * 16 / 9));
+height: auto;
+aspect-ratio: 16 / 9;
+touch-action: none;
+user-select: none;
+-webkit-user-select: none;
+-webkit-touch-callout: none;
+}
+
+.touch-ctrl-btn {
+touch-action: none;
+user-select: none;
+-webkit-user-select: none;
+-webkit-touch-callout: none;
+transition: transform 0.08s ease, box-shadow 0.08s ease, background-color 0.1s ease;
+box-shadow: 0 5px 0 rgba(15, 23, 42, 0.65);
+}
+
+.touch-ctrl-btn:active,
+.touch-ctrl-btn.is-pressed {
+transform: translateY(3px) scale(0.96);
+box-shadow: 0 2px 0 rgba(15, 23, 42, 0.65);
+}
+
+/* ==========================================================================
+3D TACTILE KID-FRIENDLY BUTTONS
+========================================================================== */
+.btn-3d {
+transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.12s ease;
+cursor: pointer;
+}
+
+.btn-3d:hover:not(:disabled) {
+filter: brightness(1.05);
+}
+
+.btn-3d:active:not(:disabled) {
+transform: translateY(3px);
+}
+
+.btn-3d:disabled {
+opacity: 0.48;
+cursor: not-allowed;
+transform: none !important;
+}
+
+.btn-3d-primary {
+background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+color: #ffffff;
+box-shadow: 0 4px 0 #0369a1;
+}
+.btn-3d-primary:active:not(:disabled) {
+box-shadow: 0 1px 0 #0369a1;
+}
+
+.btn-3d-emerald {
+background: linear-gradient(180deg, #34d399 0%, #059669 100%);
+color: #ffffff;
+box-shadow: 0 4px 0 #047857;
+}
+.btn-3d-emerald:active:not(:disabled) {
+box-shadow: 0 1px 0 #047857;
+}
+
+.btn-3d-amber {
+background: linear-gradient(180deg, #fde047 0%, #f59e0b 100%);
+color: #1e293b;
+box-shadow: 0 4px 0 #b45309;
+}
+.btn-3d-amber:active:not(:disabled) {
+box-shadow: 0 1px 0 #b45309;
+}
+
+.btn-3d-violet {
+background: linear-gradient(180deg, #a78bfa 0%, #7c3aed 100%);
+color: #ffffff;
+box-shadow: 0 4px 0 #5b21b6;
+}
+.btn-3d-violet:active:not(:disabled) {
+box-shadow: 0 1px 0 #5b21b6;
+}
+
+.btn-3d-rose {
+background: linear-gradient(180deg, #fb7185 0%, #e11d48 100%);
+color: #ffffff;
+box-shadow: 0 4px 0 #9f1239;
+}
+.btn-3d-rose:active:not(:disabled) {
+box-shadow: 0 1px 0 #9f1239;
+}
+
+.btn-3d-slate {
+background: linear-gradient(180deg, #f1f5f9 0%, #cbd5e1 100%);
+color: #1e293b;
+box-shadow: 0 4px 0 #94a3b8;
+}
+.btn-3d-slate:active:not(:disabled) {
+box-shadow: 0 1px 0 #94a3b8;
+}
+
+/* Active Navigation Tab State */
+.nav-tab-btn {
+color: rgba(255, 255, 255, 0.85);
+background-color: transparent;
+}
+.nav-tab-btn:hover {
+background-color: rgba(255, 255, 255, 0.14);
+color: #ffffff;
+}
+.nav-tab-btn.active {
+background-color: #ffffff;
+color: #3730a3;
+box-shadow: 0 3px 10px rgba(15, 23, 42, 0.22);
+}
+
+/* ==========================================================================
+BLUEPRINT ENGINEERING GRID PAD
+========================================================================== */
+.blueprint-grid {
+background-color: var(--blueprint-bg-2);
+background-image:
+linear-gradient(to right, var(--blueprint-line-major) 1px, transparent 1px),
+linear-gradient(to bottom, var(--blueprint-line-major) 1px, transparent 1px),
+linear-gradient(to right, var(--blueprint-line) 1px, transparent 1px),
+linear-gradient(to bottom, var(--blueprint-line) 1px, transparent 1px),
+radial-gradient(circle at 50% 45%, var(--blueprint-bg-1) 0%, var(--blueprint-bg-2) 82%);
+background-size: 64px 64px, 64px 64px, 16px 16px, 16px 16px, 100% 100%;
+}
+
+/* ==========================================================================
+UI MICRO-ANIMATIONS (Pop-In, Floating Toys, Check Aisle Pulse)
+========================================================================== */
+@keyframes popIn {
+0% {
+opacity: 0;
+transform: scale(0.92) translateY(10px);
+}
+100% {
+opacity: 1;
+transform: scale(1) translateY(0);
+}
+}
+.pop-in {
+animation: popIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes floatSlow {
+0%, 100% {
+transform: translateY(0px);
+}
+50% {
+transform: translateY(-6px);
+}
+}
+.float-slow {
+animation: floatSlow 2.6s ease-in-out infinite;
+}
+
+@keyframes aislePulse {
+0% {
+transform: scale(0.95);
+box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.85);
+}
+70% {
+transform: scale(1.12);
+box-shadow: 0 0 0 8px rgba(251, 191, 36, 0);
+}
+100% {
+transform: scale(0.95);
+box-shadow: 0 0 0 0 rgba(251, 191, 36, 0);
+}
+}
+.aisle-pulse-dot {
+animation: aislePulse 1.5s infinite;
+}
+
+@keyframes toastSlideUp {
+0% {
+opacity: 0;
+transform: translateY(16px) scale(0.94);
+}
+100% {
+opacity: 1;
+transform: translateY(0) scale(1);
+}
+}
+.toast-item {
+animation: toastSlideUp 0.22s ease-out forwards;
+}
+
+/* ==========================================================================
+LIVE BLUEPRINT FAILURE PHYSICS ANIMATIONS (2.4s Show-Don't-Tell)
+========================================================================== */
+
+/* 1. Overvoltage: Electric Zap Shake + Rising Smoke & Spark Flash */
+@keyframes bpZapShake {
+0%, 100% { transform: translate(0, 0) rotate(0deg); filter: brightness(1); }
+12% { transform: translate(-5px, -3px) rotate(-1.5deg); filter: brightness(1.65) saturate(1.4); }
+24% { transform: translate(5px, 3px) rotate(1.5deg); filter: brightness(1); }
+36% { transform: translate(-4px, 2px) rotate(-1deg); filter: brightness(1.55); }
+48% { transform: translate(4px, -2px) rotate(1deg); filter: brightness(1); }
+64% { transform: translate(-2px, 1px); filter: brightness(1.3); }
+80% { transform: translate(2px, -1px); filter: brightness(1); }
+}
+.bp-fail-overvoltage #blueprint-svg-container {
+animation: bpZapShake 0.45s ease-in-out 4;
+}
+
+@keyframes smokeRise {
+0% { opacity: 0.92; transform: translate(0, 0) scale(0.5); }
+60% { opacity: 0.72; transform: translate(var(--dx, 10px), -48px) scale(1.35); }
+100% { opacity: 0; transform: translate(var(--dx2, -8px), -95px) scale(1.9); }
+}
+.bp-fx-smoke {
+position: absolute;
+animation: smokeRise 1.6s ease-out forwards;
+}
+
+@keyframes sparkPop {
+0% { opacity: 0; transform: scale(0.4) rotate(0deg); }
+25% { opacity: 1; transform: scale(1.3) rotate(15deg); }
+60% { opacity: 1; transform: scale(0.9) rotate(-15deg); }
+100% { opacity: 0; transform: translate(var(--sx, 20px), var(--sy, -20px)) scale(0.3) rotate(40deg); }
+}
+.bp-fx-spark {
+position: absolute;
+animation: sparkPop 0.65s ease-out infinite;
+}
+
+/* 2. Weak Fastener: Rattling Chassis & Corner Snap Clips Popping Off */
+@keyframes bpRattle {
+0%, 100% { transform: translate(0, 0) rotate(0deg); }
+20% { transform: translate(-4px, 2px) rotate(-2.5deg); }
+40% { transform: translate(4px, -2px) rotate(2.5deg); }
+60% { transform: translate(-4px, -1px) rotate(-2deg); }
+80% { transform: translate(4px, 2px) rotate(2deg); }
+}
+.bp-fail-weak_fastener #blueprint-svg-container {
+animation: bpRattle 0.28s linear 7;
+}
+
+@keyframes clipFlyOff {
+0% { opacity: 1; transform: translate(0, 0) rotate(0deg) scale(1); }
+35% { opacity: 1; transform: translate(calc(var(--tx, 60px) * 0.5), calc(var(--ty, -50px) * 0.7)) rotate(140deg) scale(1.15); }
+100% { opacity: 0; transform: translate(var(--tx, 90px), calc(var(--ty, -40px) + 75px)) rotate(390deg) scale(0.8); }
+}
+.bp-fx-clip {
+position: absolute;
+animation: clipFlyOff 1.45s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+}
+
+/* 3. Too Heavy for Flight: Frantic Hop & Heavy Gravity Thud */
+@keyframes bpHeavyThud {
+0%, 100% { transform: translateY(0) scale(1, 1); }
+15% { transform: translateY(-16px) scale(0.98, 1.03); }
+28% { transform: translateY(5px) scale(1.06, 0.92); }
+36% { transform: translateY(0) scale(1, 1); }
+52% { transform: translateY(-12px) scale(0.99, 1.02); }
+64% { transform: translateY(5px) scale(1.05, 0.93); }
+72% { transform: translateY(0) scale(1, 1); }
+86% { transform: translateY(-6px) scale(1, 1.01); }
+94% { transform: translateY(3px) scale(1.03, 0.96); }
+}
+.bp-fail-too_heavy_flight #blueprint-svg-container {
+animation: bpHeavyThud 1.2s ease-in-out 2;
+}
+
+/* 4. Water Leak: Blue Splash Droplets & Short-Circuit Flicker */
+@keyframes bpWaterShort {
+0%, 100% { transform: translateY(0); filter: hue-rotate(0deg); }
+25% { transform: translateY(4px) rotate(-1.2deg); filter: drop-shadow(0 0 10px #38bdf8); }
+50% { transform: translateY(-2px) rotate(1.2deg); filter: brightness(1.35) drop-shadow(0 0 14px #facc15); }
+75% { transform: translateY(4px) rotate(-1deg); filter: drop-shadow(0 0 10px #0ea5e9); }
+}
+.bp-fail-water_leak #blueprint-svg-container {
+animation: bpWaterShort 0.55s ease-in-out 4;
+}
+
+@keyframes waterSplash {
+0% { opacity: 0; transform: translate(0, 12px) scale(0.4); }
+30% { opacity: 0.95; transform: translate(var(--wx, 0px), -26px) scale(1.15); }
+100% { opacity: 0; transform: translate(calc(var(--wx, 0px) * 1.4), 26px) scale(0.75); }
+}
+.bp-fx-drop {
+position: absolute;
+animation: waterSplash 1.15s ease-out infinite;
+}
+
+/* 5. Heat Melt: Flickering Orange-Red Thermal Shimmer */
+@keyframes bpHeatWarp {
+0%, 100% { transform: skewX(0deg) scaleY(1); filter: drop-shadow(0 0 6px rgba(249, 115, 22, 0.6)); }
+25% { transform: skewX(2.5deg) scaleY(0.96); filter: sepia(0.35) saturate(1.8) drop-shadow(0 0 16px rgba(239, 68, 68, 0.85)); }
+50% { transform: skewX(-2.5deg) scaleY(0.94); filter: sepia(0.45) saturate(2) drop-shadow(0 0 18px rgba(249, 115, 22, 0.9)); }
+75% { transform: skewX(2deg) scaleY(0.97); filter: sepia(0.3) saturate(1.7) drop-shadow(0 0 14px rgba(239, 68, 68, 0.8)); }
+}
+.bp-fail-heat_melt #blueprint-svg-container {
+animation: bpHeatWarp 0.6s ease-in-out 4;
+}
+
+@keyframes heatWaveRise {
+0% { opacity: 0; transform: translateY(20px) scale(0.8); }
+40% { opacity: 0.85; transform: translateY(-15px) scale(1.1); }
+100% { opacity: 0; transform: translateY(-65px) scale(1.3); }
+}
+.bp-fx-heat {
+position: absolute;
+animation: heatWaveRise 1.1s ease-in-out infinite;
+}
+
+/* 6. Undervoltage, Motor/Brain Mismatch & Generic Fallback: Stuttering Wobble */
+@keyframes bpStutterWobble {
+0%, 100% { transform: translateX(0) rotate(0deg); opacity: 1; }
+15% { transform: translateX(-5px) rotate(-2deg); opacity: 0.62; }
+28% { transform: translateX(2px) rotate(1deg); opacity: 0.95; }
+44% { transform: translateX(-4px) rotate(-1.5deg); opacity: 0.55; }
+62% { transform: translateX(3px) rotate(1.5deg); opacity: 0.9; }
+80% { transform: translateX(-2px) rotate(-1deg); opacity: 0.68; }
+}
+.bp-fail-undervoltage #blueprint-svg-container,
+.bp-fail-motor_mismatch #blueprint-svg-container,
+.bp-fail-brain_mismatch #blueprint-svg-container,
+.bp-fail-missing_part #blueprint-svg-container,
+.bp-fail-generic #blueprint-svg-container {
+animation: bpStutterWobble 0.75s ease-in-out 3;
+}
+
+/* ==========================================================================
+CUSTOM SUBTLE SCROLLBARS FOR TOOLBOX & WORLD STRIP
+========================================================================== */
+.custom-scroll::-webkit-scrollbar {
+height: 7px;
+width: 7px;
+}
+.custom-scroll::-webkit-scrollbar-track {
+background: rgba(148, 163, 184, 0.16);
+border-radius: 9999px;
+}
+.custom-scroll::-webkit-scrollbar-thumb {
+background: rgba(56, 189, 248, 0.55);
+border-radius: 9999px;
+}
+.custom-scroll::-webkit-scrollbar-thumb:hover {
+background: rgba(14, 165, 233, 0.8);
+}
+
+/* ==========================================================================
+SPEC BADGE PILLS (Icon-First Visual Badges for Age 5-6)
+========================================================================== */
+.spec-pill {
+display: inline-flex;
+align-items: center;
+gap: 3px;
+font-size: 10.5px;
+font-weight: 800;
+line-height: 1;
+padding: 4px 7px;
+border-radius: 9999px;
+white-space: nowrap;
+}
