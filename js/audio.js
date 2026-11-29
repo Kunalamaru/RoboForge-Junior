@@ -156,9 +156,9 @@
                     // Water splash + bubble bloop
                     synths.noiseFilter.frequency.setValueAtTime(1100, t);
                     synths.noise.triggerAttackRelease('8n', t);
+                    synths.sweep.triggerAttackRelease(260, '16n', t);
                     synths.sweep.frequency.setValueAtTime(260, t);
                     synths.sweep.frequency.exponentialRampToValueAtTime(640, t + 0.14);
-                    synths.sweep.triggerAttackRelease(260, '16n', t);
                     break;
 
                 case 'spray':

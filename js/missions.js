@@ -392,6 +392,8 @@
         // Frame requirement
         if (req.flyable) {
             items.push({ icon: '✈️', label: req.spaceGrade ? 'Aero-Space Frame' : 'Feather Fly Frame', met: Boolean(frame && frame.flyable && (!req.spaceGrade || frame.spaceGrade)), slot: 'frame' });
+        } else if (req.spaceGrade) {
+            items.push({ icon: '🚀', label: 'Aero-Space Frame', met: Boolean(frame && frame.spaceGrade), slot: 'frame' });
         } else if (req.waterproof) {
             items.push({ icon: '💧', label: 'Waterproof Hull', met: Boolean(frame && frame.waterproof), slot: 'frame' });
         } else if (req.heatProof) {
